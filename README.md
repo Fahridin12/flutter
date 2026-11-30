@@ -3,7 +3,9 @@
 Кроссплатформенное мобильное приложение на **Flutter / Dart** для учёта прочитанных книг, статусов чтения и статистики.
 Индивидуальный проект, **тема № 15** — «Library & Reading Tracker».
 
-> Статус проекта: **недели 1–8 выполнены** (см. [чек-лист](#прогресс-по-неделям)). Инструкция по запуску — в [SETUP.md](SETUP.md).
+> [![CI](https://github.com/Fahridin12/flutter/actions/workflows/ci.yml/badge.svg)](https://github.com/Fahridin12/flutter/actions/workflows/ci.yml)
+>
+> Статус проекта: **недели 1–15 выполнены** (см. [чек-лист](#прогресс-по-неделям)). Инструкция по запуску — в [SETUP.md](SETUP.md).
 
 ---
 
@@ -34,7 +36,9 @@
 4. Добавление / редактирование книги
 5. Поиск по каталогу Open Library
 6. Статистика (цель на год, числа, график по месяцам)
-7. Настройки (тема, язык, цель, push, аккаунт)
+7. Настройки (тема, язык, цель, push, устройство, Crashlytics, аккаунт)
+8. Карта библиотек и мест для чтения
+9. Сканер ISBN (камера)
 
 ### MVP (функции, которые реализуем)
 - учёт книг: добавление вручную и из каталога, редактирование, удаление;
@@ -136,7 +140,61 @@ lib/
 
 ---
 
-## 6. Прогресс по неделям
+## 6. Карты и геолокация (неделя 9)
+
+- Вкладка **«Карта»**: библиотеки, книжные и читальные залы Алматы. Маркеры, управление камерой (`MapController`), информационное окно с адресом, часами работы и расстоянием, фильтр по типу, режим списка (сортировка по расстоянию).
+- Геопозиция — `geolocator`: проверка службы, запрос разрешения, точка пользователя на карте.
+- **Отказ в разрешении** обрабатывается явно: `LocationAccess.denied / deniedForever / serviceDisabled` → баннер с пояснением и кнопкой «Разрешить» или «Настройки», расстояния считаются от кампуса AlmaU.
+- Логика в `MapCubit` (BLoC), расстояние — чистая функция `distanceKm` (гаверсинус) в domain.
+- Картографическая подложка — `flutter_map` + OpenStreetMap: работает на Android, Web и Windows без платного API-ключа. Модель маркеров, камеры и InfoWindow та же, что у `google_maps_flutter`, поэтому замена подложки на Google Maps затрагивает только `map_page.dart` (согласовывается с преподавателем).
+
+## 7. Производительность (неделя 10)
+
+Бесконечная прокрутка поиска, `ListView.builder`, `cached_network_image` с `memCacheWidth`, `const` и `buildWhen`. Unit-тест нашёл, что debounce не экономил запросы; это исправлено. Подробности и методика профилирования в DevTools: [docs/performance.md](docs/performance.md).
+
+## 8. Нативные возможности (неделя 11)
+
+- **Камера — сканер ISBN** (`mobile_scanner`): штрих-код → проверка контрольной цифры ISBN-10/13 (`domain/isbn.dart`) → поиск в Open Library (`findByIsbn`) → форма добавления. Ручной ввод ISBN, фонарик, смена камеры, обработка отказа в доступе к камере.
+- **Собственный Platform Channel** `kz.almau.reading_tracker/device` (`MethodChannel`, Kotlin — `MainActivity.kt`):
+  - `getDeviceInfo` — производитель, модель, версия Android, API, версия приложения;
+  - `getBatteryLevel` — заряд батареи (`BatteryManager`);
+  - `shareText` — системное окно «Поделиться» (`Intent.ACTION_SEND`), кнопка в карточке книги.
+  Dart-сторона — `data/services/device_channel.dart`; на Web/Windows — запасной вариант (буфер обмена).
+
+## 9. CI/CD (неделя 12)
+
+GitHub Actions — [`.github/workflows/ci.yml`](.github/workflows/ci.yml), на каждый push и PR:
+`flutter pub get` → `dart format --set-exit-if-changed` → `flutter analyze` → `flutter test --coverage` (проверка > 40 %) → `flutter build apk --release --obfuscate`. APK и отчёт покрытия публикуются как артефакты пайплайна.
+
+## 10. Тестирование (неделя 13)
+
+| Вид | Файлы |
+| --- | --- |
+| Unit (domain) | `domain_test`, `isbn_test`, `map_cubit_test` (`distanceKm`) |
+| Unit (BLoC, моки mocktail) | `library_bloc_test`, `search_bloc_test` (debounce, пагинация), `isbn_lookup_cubit_test`, `map_cubit_test`, `settings_controller_test` |
+| Unit (репозитории / data) | `search_repository_test` (ошибки Dio → `Failure`, кэш, `hasMore`), `search_dto_test`, `device_channel_test` (MethodChannel) |
+| Widget | `widget_test`, `search_page_test`, `map_page_test`, `scanner_page_test`, `device_section_test` |
+| Integration | `integration_test/app_test.dart`: вход → добавление книги → библиотека → карточка → статистика → настройки |
+
+```powershell
+flutter test --coverage
+```
+```powershell
+flutter test integration_test -d <device-id>
+```
+Результат: **102 теста, покрытие строк 44 %** (`coverage/lcov.info`).
+
+## 11. Публикация (неделя 14)
+
+Подпись через `key.properties`, адаптивная иконка и splash, `--obfuscate`, R8, **Firebase Crashlytics** (глобальный перехват ошибок + кнопка «Отправить тестовую ошибку» в настройках), пакет для Google Play: [docs/release.md](docs/release.md), [docs/store/](docs/store/).
+
+## 12. Финальная презентация (неделя 15)
+
+План защиты на 7–10 минут и вопросы для подготовки: [docs/presentation.md](docs/presentation.md).
+
+---
+
+## 13. Прогресс по неделям
 
 - [x] **Неделя 1** — Dart-задачи (`dart_tasks/`), репозиторий, этот README
 - [x] **Неделя 2** — экраны, тема Material 3, структура проекта, эскизы (`docs/sketches.md`)
@@ -146,18 +204,18 @@ lib/
 - [x] **Неделя 6** — SharedPreferences + Hive, offline-first
 - [x] **Неделя 7** — GoRouter, вложенная навигация, redirect, адаптивный UI
 - [x] **Неделя 8** — Firebase Auth, Firestore + rules, FCM (РК1 = среднее за недели 1–7)
-- [ ] Неделя 9 — карты и геолокация
-- [ ] Неделя 10 — оптимизация производительности
-- [ ] Неделя 11 — камера (сканер ISBN) + Platform Channel
-- [ ] Неделя 12 — CI/CD
-- [ ] Неделя 13 — тестирование
-- [ ] Неделя 14 — публикация
-- [ ] Неделя 15 — финальная презентация
+- [x] **Неделя 9** — карта, маркеры, InfoWindow, геопозиция, обработка отказа в разрешении (раздел 6)
+- [x] **Неделя 10** — пагинация, `ListView.builder`, кэш изображений, DevTools (раздел 7)
+- [x] **Неделя 11** — камера (сканер ISBN) + собственный Platform Channel на Kotlin (раздел 8)
+- [x] **Неделя 12** — GitHub Actions: format, analyze, test, APK-артефакт (раздел 9)
+- [x] **Неделя 13** — unit, widget, integration-тесты, покрытие > 40 % (раздел 10)
+- [x] **Неделя 14** — подпись, иконка, splash, обфускация, Crashlytics, пакет для Play (раздел 11)
+- [x] **Неделя 15** — план презентации (раздел 12; РК2 = среднее за недели 8–15)
 
-## 7. Известные ограничения
+## 14. Известные ограничения
 - Удаление книги не синхронизируется как «надгробие»: если удалить книгу офлайн на одном устройстве, при синхронизации со вторым она может вернуться.
-- Поиск пока загружает только первую страницу (20 результатов); пагинация — неделя 10.
-- Сканер ISBN появится в неделе 11.
+- Скриншоты DevTools «до/после» снимаются на реальном устройстве и добавляются в `docs/devtools/` (методика — в `docs/performance.md`).
+- Для Crashlytics и push на Android нужен `google-services.json` (`flutterfire configure`); без него приложение работает, а Crashlytics отключается.
 
-## 8. Запуск
+## 15. Запуск
 См. [SETUP.md](SETUP.md).

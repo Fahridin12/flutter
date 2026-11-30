@@ -3,7 +3,12 @@ import 'package:reading_tracker/domain/entities/book.dart';
 import 'package:reading_tracker/domain/entities/reading_stats.dart';
 import 'package:reading_tracker/domain/entities/reading_status.dart';
 
-Book _book(String id, {ReadingStatus status = ReadingStatus.wantToRead, int? pages, int? rating, DateTime? finishedAt, int current = 0}) {
+Book _book(String id,
+    {ReadingStatus status = ReadingStatus.wantToRead,
+    int? pages,
+    int? rating,
+    DateTime? finishedAt,
+    int current = 0}) {
   final now = DateTime(2026, 1, 1);
   return Book(
     id: id,
@@ -58,8 +63,16 @@ void main() {
       final books = [
         _book('1'),
         _book('2', status: ReadingStatus.reading, pages: 200, current: 50),
-        _book('3', status: ReadingStatus.finished, pages: 300, rating: 5, finishedAt: DateTime(2026, 3, 2)),
-        _book('4', status: ReadingStatus.finished, pages: 100, rating: 3, finishedAt: DateTime(2025, 12, 30)),
+        _book('3',
+            status: ReadingStatus.finished,
+            pages: 300,
+            rating: 5,
+            finishedAt: DateTime(2026, 3, 2)),
+        _book('4',
+            status: ReadingStatus.finished,
+            pages: 100,
+            rating: 3,
+            finishedAt: DateTime(2025, 12, 30)),
       ];
       final stats = ReadingStats.fromBooks(books, now: now);
 

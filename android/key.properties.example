@@ -1,0 +1,7 @@
+# Скопируйте в android/key.properties (файл в .gitignore) и подставьте свои значения.
+# Создание ключа:
+#   keytool -genkey -v -keystore %USERPROFILE%\upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+storePassword=<пароль хранилища>
+keyPassword=<пароль ключа>
+keyAlias=upload
+storeFile=C:\Users\<you>\upload-keystore.jks

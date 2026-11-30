@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Неделя 14: без google-services.json плагин Crashlytics не генерирует build ID.
+         Отключаем обязательную проверку, чтобы приложение не падало при старте;
+         при подключённом плагине build ID добавляется автоматически. -->
+    <bool name="com.crashlytics.RequireBuildId">false</bool>
+</resources>

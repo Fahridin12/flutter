@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Неделя 14: фирменный цвет (seed-цвет темы Material 3) для иконки и splash -->
+    <color name="brand">#7A4E2D</color>
+    <color name="brand_dark">#2B1D14</color>
+</resources>

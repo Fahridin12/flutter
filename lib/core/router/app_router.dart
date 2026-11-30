@@ -10,6 +10,8 @@ import '../../presentation/auth/splash_page.dart';
 import '../../presentation/library/add_book_page.dart';
 import '../../presentation/library/book_details_page.dart';
 import '../../presentation/library/library_page.dart';
+import '../../presentation/map/map_page.dart';
+import '../../presentation/scanner/isbn_scanner_page.dart';
 import '../../presentation/search/search_page.dart';
 import '../../presentation/settings/settings_page.dart';
 import '../../presentation/shell/home_shell.dart';
@@ -23,9 +25,11 @@ abstract final class AppRoutes {
   static const library = 'library';
   static const bookDetails = 'bookDetails';
   static const search = 'search';
+  static const map = 'map';
   static const stats = 'stats';
   static const settings = 'settings';
   static const add = 'add';
+  static const scan = 'scan';
 }
 
 /// Заставляет GoRouter перечитывать redirect при каждом новом состоянии потока.
@@ -89,10 +93,16 @@ GoRouter createRouter(AuthBloc authBloc) {
         parentNavigatorKey: rootKey,
         builder: (context, state) => AddBookPage(initial: state.extra as Book?),
       ),
+      // Неделя 11: сканер ISBN — полноэкранная камера поверх нижней навигации.
+      GoRoute(
+        path: '/scan',
+        name: AppRoutes.scan,
+        parentNavigatorKey: rootKey,
+        builder: (context, state) => const IsbnScannerPage(),
+      ),
       // Вложенная навигация: каждая вкладка хранит свой стек.
       StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) =>
-            HomeShell(navigationShell: navigationShell),
+        builder: (context, state, navigationShell) => HomeShell(navigationShell: navigationShell),
         branches: [
           StatefulShellBranch(
             routes: [
@@ -117,6 +127,15 @@ GoRouter createRouter(AuthBloc authBloc) {
                 path: '/search',
                 name: AppRoutes.search,
                 builder: (context, state) => const SearchPage(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/map',
+                name: AppRoutes.map,
+                builder: (context, state) => const MapPage(),
               ),
             ],
           ),

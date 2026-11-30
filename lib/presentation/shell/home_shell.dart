@@ -20,6 +20,7 @@ class HomeShell extends StatelessWidget {
     final items = <(IconData, IconData, String)>[
       (Icons.local_library_outlined, Icons.local_library, s.library),
       (Icons.search, Icons.search, s.search),
+      (Icons.map_outlined, Icons.map, s.map),
       (Icons.bar_chart_outlined, Icons.bar_chart, s.stats),
       (Icons.settings_outlined, Icons.settings, s.settings),
     ];
@@ -36,8 +37,7 @@ class HomeShell extends StatelessWidget {
                   selectedIndex: navigationShell.currentIndex,
                   onDestinationSelected: _onSelect,
                   extended: extended,
-                  labelType:
-                      extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
+                  labelType: extended ? NavigationRailLabelType.none : NavigationRailLabelType.all,
                   destinations: [
                     for (final item in items)
                       NavigationRailDestination(

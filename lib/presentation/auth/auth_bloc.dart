@@ -134,9 +134,7 @@ class AuthState extends Equatable {
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
   AuthBloc(this._repository)
       : super(AuthState(
-          status: _repository.currentUser == null
-              ? AuthStatus.unknown
-              : AuthStatus.authenticated,
+          status: _repository.currentUser == null ? AuthStatus.unknown : AuthStatus.authenticated,
           user: _repository.currentUser,
         )) {
     on<AuthUserChanged>(_onUserChanged);

@@ -54,8 +54,8 @@ class BookTile extends StatelessWidget {
                     if (meta.isNotEmpty)
                       Text(
                         meta,
-                        style: theme.textTheme.bodySmall
-                            ?.copyWith(color: theme.colorScheme.outline),
+                        style:
+                            theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                       ),
                     const SizedBox(height: 6),
                     if (book.status == ReadingStatus.reading && book.pageCount != null)

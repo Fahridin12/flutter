@@ -62,8 +62,7 @@ class ReadingStats extends Equatable {
       finished: finished,
       finishedThisYear: thisYear,
       pagesRead: pages,
-      averageRating:
-          ratings.isEmpty ? null : ratings.reduce((a, b) => a + b) / ratings.length,
+      averageRating: ratings.isEmpty ? null : ratings.reduce((a, b) => a + b) / ratings.length,
       finishedByMonth: byMonth,
     );
   }

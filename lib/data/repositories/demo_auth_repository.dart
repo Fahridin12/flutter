@@ -12,7 +12,12 @@ class DemoAuthRepository implements AuthRepository {
   AuthUser? _user;
 
   @override
-  Stream<AuthUser?> get authStateChanges => _controller.stream;
+  Stream<AuthUser?> get authStateChanges async* {
+    // Как FirebaseAuth.authStateChanges(): сразу отдаём текущего пользователя,
+    // иначе AuthBloc остаётся в AuthStatus.unknown и приложение висит на сплэше.
+    yield _user;
+    yield* _controller.stream;
+  }
 
   @override
   AuthUser? get currentUser => _user;

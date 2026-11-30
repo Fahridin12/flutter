@@ -45,7 +45,17 @@ class _SearchViewState extends State<_SearchView> {
   Widget build(BuildContext context) {
     final s = context.s;
     return Scaffold(
-      appBar: AppBar(title: Text(s.search)),
+      appBar: AppBar(
+        title: Text(s.search),
+        actions: [
+          // Неделя 11: сканер ISBN (камера).
+          IconButton(
+            tooltip: s.scanIsbn,
+            icon: const Icon(Icons.qr_code_scanner),
+            onPressed: () => context.pushNamed(AppRoutes.scan),
+          ),
+        ],
+      ),
       body: Column(
         children: [
           Padding(
@@ -117,24 +127,39 @@ class _SearchResults extends StatelessWidget {
                           .firstWhere((st) => st.status != SearchStatus.loading)
                           .timeout(const Duration(seconds: 20), onTimeout: () => bloc.state);
                     },
-                    child: ListView.separated(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                      itemCount: state.books.length,
-                      separatorBuilder: (context, _) => const SizedBox(height: 8),
-                      itemBuilder: (context, i) {
-                        final book = state.books[i];
-                        return BookTile(
-                          book: book,
-                          onTap: () => context.pushNamed(AppRoutes.add, extra: book),
-                          trailing: inLibrary.contains(book.id)
-                              ? Icon(
-                                  Icons.check_circle,
-                                  color: Theme.of(context).colorScheme.primary,
-                                )
-                              : _AddMenu(book: book),
-                        );
+                    // Неделя 10: бесконечная прокрутка. Следующая страница запрашивается,
+                    // когда до конца списка осталось меньше ~2 экранов.
+                    child: NotificationListener<ScrollNotification>(
+                      onNotification: (n) {
+                        if (n.metrics.extentAfter < 600) {
+                          context.read<SearchBloc>().add(const SearchNextPageRequested());
+                        }
+                        return false;
                       },
+                      // ListView.builder строит только видимые элементы.
+                      child: ListView.builder(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        itemCount: state.books.length + (state.hasMore ? 1 : 0),
+                        itemBuilder: (context, i) {
+                          if (i == state.books.length) return _LoadMoreFooter(state: state);
+                          final book = state.books[i];
+                          return Padding(
+                            key: ValueKey(book.id),
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: BookTile(
+                              book: book,
+                              onTap: () => context.pushNamed(AppRoutes.add, extra: book),
+                              trailing: inLibrary.contains(book.id)
+                                  ? Icon(
+                                      Icons.check_circle,
+                                      color: Theme.of(context).colorScheme.primary,
+                                    )
+                                  : _AddMenu(book: book),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -142,6 +167,44 @@ class _SearchResults extends StatelessWidget {
             );
         }
       },
+    );
+  }
+}
+
+/// Нижний элемент списка: индикатор загрузки страницы или ошибка с повтором.
+class _LoadMoreFooter extends StatelessWidget {
+  const _LoadMoreFooter({required this.state});
+
+  final SearchState state;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.s;
+    if (state.loadMoreFailed) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          children: [
+            Text(s.loadMoreError),
+            TextButton.icon(
+              onPressed: () => context.read<SearchBloc>().add(const SearchNextPageRequested()),
+              icon: const Icon(Icons.refresh),
+              label: Text(s.retry),
+            ),
+          ],
+        ),
+      );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2)),
+          const SizedBox(width: 12),
+          Text(s.loadingMore),
+        ],
+      ),
     );
   }
 }

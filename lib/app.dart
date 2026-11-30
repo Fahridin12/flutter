@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'core/di/injection.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'data/services/crash_reporter.dart';
 import 'data/services/push_service.dart';
 import 'presentation/auth/auth_bloc.dart';
 import 'presentation/library/library_bloc.dart';
@@ -50,6 +51,7 @@ class _ReadingTrackerAppState extends State<ReadingTrackerApp> {
   void _onSignedIn() {
     _libraryBloc.add(const LibraryStarted());
     _push.init();
+    getIt<CrashReporter>().setUser(_authBloc.state.user?.uid);
   }
 
   void _showForegroundPush(RemoteMessage message) {

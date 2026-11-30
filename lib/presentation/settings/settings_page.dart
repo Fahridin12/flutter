@@ -6,6 +6,7 @@ import '../../core/di/injection.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../data/services/push_service.dart';
 import '../auth/auth_bloc.dart';
+import 'device_section.dart';
 import 'settings_controller.dart';
 
 class SettingsPage extends StatelessWidget {
@@ -102,7 +103,8 @@ class SettingsPage extends StatelessWidget {
                         token,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
+                        style:
+                            theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.outline),
                       ),
                       TextButton.icon(
                         onPressed: () async {
@@ -118,6 +120,10 @@ class SettingsPage extends StatelessWidget {
                   ],
                 ),
               ),
+              const Divider(height: 40),
+              const DeviceInfoSection(),
+              const Divider(height: 40),
+              const CrashlyticsSection(),
               const Divider(height: 40),
               Text(s.account, style: theme.textTheme.titleSmall),
               BlocBuilder<AuthBloc, AuthState>(

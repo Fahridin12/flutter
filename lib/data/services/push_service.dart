@@ -65,4 +65,3 @@ class PushService {
     await _refreshSub?.cancel();
   }
 }
-

@@ -17,6 +17,9 @@ class BookCover extends StatelessWidget {
       child: Icon(Icons.menu_book, color: scheme.onSurfaceVariant),
     );
     final imageUrl = url;
+    // Неделя 10: декодируем картинку сразу в размере виджета, а не в полном
+    // разрешении обложки, — меньше памяти и работы для растеризатора.
+    final dpr = MediaQuery.devicePixelRatioOf(context);
     return ClipRRect(
       borderRadius: BorderRadius.circular(8),
       child: SizedBox(
@@ -27,6 +30,8 @@ class BookCover extends StatelessWidget {
             : CachedNetworkImage(
                 imageUrl: imageUrl,
                 fit: BoxFit.cover,
+                memCacheWidth: (width * dpr).round(),
+                fadeInDuration: const Duration(milliseconds: 150),
                 placeholder: (context, _) => placeholder,
                 errorWidget: (context, _, __) => placeholder,
               ),

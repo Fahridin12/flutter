@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/di/injection.dart';
 import '../../core/l10n/app_strings.dart';
 import '../../core/router/app_router.dart';
+import '../../data/services/device_channel.dart';
 import '../../domain/entities/book.dart';
 import '../../domain/entities/reading_status.dart';
 import '../common/book_cover.dart';
@@ -83,6 +86,18 @@ class _DetailsState extends State<_Details> {
     }
   }
 
+  Future<void> _share(Book book) async {
+    final s = context.s;
+    final messenger = ScaffoldMessenger.of(context);
+    final author = book.author.isEmpty ? s.unknownAuthor : book.author;
+    final text = s.shareBookText(book.title, author, book.status.label(s));
+    final shared = await getIt<DeviceChannel>().shareText(text, subject: book.title);
+    if (shared) return;
+    // Fallback для Web / Windows: копируем текст в буфер обмена.
+    await Clipboard.setData(ClipboardData(text: text));
+    messenger.showSnackBar(SnackBar(content: Text(s.bookCopiedForShare)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.s;
@@ -94,6 +109,12 @@ class _DetailsState extends State<_Details> {
       appBar: AppBar(
         title: Text(book.title, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: [
+          // Неделя 11: «Поделиться» через собственный Platform Channel.
+          IconButton(
+            tooltip: s.shareBook,
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () => _share(book),
+          ),
           IconButton(
             tooltip: s.edit,
             icon: const Icon(Icons.edit_outlined),
@@ -155,7 +176,9 @@ class _DetailsState extends State<_Details> {
                   style: theme.textTheme.titleSmall,
                 ),
                 Slider(
-                  value: (_dragPage ?? book.currentPage.toDouble()).clamp(0.0, total.toDouble()).toDouble(),
+                  value: (_dragPage ?? book.currentPage.toDouble())
+                      .clamp(0.0, total.toDouble())
+                      .toDouble(),
                   max: total.toDouble(),
                   divisions: total > 1 ? total : null,
                   onChanged: (v) => setState(() => _dragPage = v),

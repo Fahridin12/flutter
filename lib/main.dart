@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/di/injection.dart';
 import 'data/datasources/search_cache_storage.dart';
+import 'data/services/crash_reporter.dart';
 import 'data/services/push_service.dart';
 import 'firebase_options.dart';
 
@@ -35,6 +36,8 @@ Future<void> main() async {
   final prefs = await SharedPreferences.getInstance();
   await configureDependencies(prefs, firebaseAvailable: firebaseAvailable);
 
+  // Неделя 14: необработанные ошибки уходят в Firebase Crashlytics.
+  getIt<CrashReporter>().installGlobalHandlers();
+
   runApp(const ReadingTrackerApp());
 }
-

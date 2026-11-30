@@ -133,9 +133,7 @@ class _AuthPageState extends State<AuthPage> {
                           textInputAction: TextInputAction.done,
                           onFieldSubmitted: (_) => _submit(),
                           autofillHints: [
-                            widget.isRegister
-                                ? AutofillHints.newPassword
-                                : AutofillHints.password,
+                            widget.isRegister ? AutofillHints.newPassword : AutofillHints.password,
                           ],
                           decoration: InputDecoration(
                             labelText: s.passwordLabel,
@@ -145,8 +143,7 @@ class _AuthPageState extends State<AuthPage> {
                               onPressed: () => setState(() => _obscure = !_obscure),
                             ),
                           ),
-                          validator: (v) =>
-                              (v == null || v.length < 6) ? s.passwordTooShort : null,
+                          validator: (v) => (v == null || v.length < 6) ? s.passwordTooShort : null,
                         ),
                         if (!widget.isRegister)
                           Align(
@@ -172,9 +169,8 @@ class _AuthPageState extends State<AuthPage> {
                         OutlinedButton.icon(
                           onPressed: state.busy
                               ? null
-                              : () => context
-                                  .read<AuthBloc>()
-                                  .add(const AuthGoogleSignInRequested()),
+                              : () =>
+                                  context.read<AuthBloc>().add(const AuthGoogleSignInRequested()),
                           icon: const Icon(Icons.login),
                           label: Text(s.continueWithGoogle),
                         ),
@@ -201,9 +197,8 @@ class _AuthPageState extends State<AuthPage> {
                         TextButton.icon(
                           onPressed: state.busy
                               ? null
-                              : () => context
-                                  .read<AuthBloc>()
-                                  .add(const AuthOfflineSignInRequested()),
+                              : () =>
+                                  context.read<AuthBloc>().add(const AuthOfflineSignInRequested()),
                           icon: const Icon(Icons.cloud_off, size: 18),
                           label: Text(s.offlineSignIn),
                         ),

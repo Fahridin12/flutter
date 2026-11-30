@@ -26,4 +26,3 @@ class FirestoreLibraryDataSource {
     await _books(uid)?.doc(bookId).delete();
   }
 }
-

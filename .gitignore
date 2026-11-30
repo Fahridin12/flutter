@@ -13,3 +13,4 @@ android/key.properties
 # google-services.json / GoogleService-Info.plist можно коммитить в учебном проекте,
 # но для публичного репозитория лучше убрать:
 # android/app/google-services.json
+coverage/
